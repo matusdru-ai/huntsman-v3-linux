@@ -13,13 +13,13 @@ python3 -c "import gi; gi.require_version('Gtk','4.0'); gi.require_version('Adw'
   exit 1; }
 
 mkdir -p "$DEST" "$APPS"
-cp "$SRC"/huntsman_v3/hkcore.py "$SRC"/huntsman_v3/hkapp.py "$DEST"/
+cp "$SRC"/huntsman_v3/hkcore.py "$SRC"/huntsman_v3/hkapp.py "$SRC"/huntsman_v3/probe.py "$DEST"/
 
 cat > "$APPS/huntsman-v3-linux.desktop" <<D
 [Desktop Entry]
 Type=Application
 Name=Huntsman V3 Linux
-Comment=Actuation, Rapid Trigger and Snap Tap for the Razer Huntsman V3 Pro TKL 8KHz
+Comment=Actuation, Rapid Trigger and Snap Tap for Razer Huntsman V3 Pro keyboards
 Exec=python3 $DEST/hkapp.py
 Icon=input-keyboard
 Categories=Settings;HardwareSettings;

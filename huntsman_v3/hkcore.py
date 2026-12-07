@@ -1,14 +1,23 @@
-"""Razer Huntsman V3 Pro TKL 8KHz (1532:02D0) control over Linux hidraw. Unofficial; not affiliated with Razer.
+"""Razer Huntsman V3 Pro family control over Linux hidraw. Unofficial; not affiliated with Razer.
 
-Protocol facts from community reverse engineering (huntsman-for-mac, easyrazer, kouok415/razer_driver);
-verified on the full-size V3 Pro (02A6), NOT on 02D0 -- hence the safety rules below.
+Protocol facts from community reverse engineering (huntsman-for-mac, easyrazer, kouok415/razer_driver).
+Each model in MODELS is either tested (reads and RAM writes allowed) or untested (read-only: only the
+probe works). See docs/ADDING_A_MODEL.md.
 
 SAFETY: only an allowlist of commands can be sent. Writes are only ever sent with profile 0
 (the keyboard's RAM working copy); onboard flash profiles (1-5) are never written. A replug restores flash.
 """
 import fcntl, glob, os, time
 
-VID, PID = 0x1532, 0x02D0
+VID = 0x1532
+# pid: (name, tested). Untested models are read-only until someone confirms them with probe.sh.
+MODELS = {
+    0x02D0: ("Huntsman V3 Pro TKL 8KHz", True),
+    0x02A6: ("Huntsman V3 Pro", False),
+    0x02A7: ("Huntsman V3 Pro TKL", False),
+    0x02B0: ("Huntsman V3 Pro Mini", False),
+    0x02CF: ("Huntsman V3 Pro 8KHz", False),
+}
 TID = 0x1F
 LIVE = 0
 STATUS_NEW, STATUS_BUSY, STATUS_OK, STATUS_FAIL, STATUS_TIMEOUT, STATUS_UNSUPPORTED = 0, 1, 2, 3, 4, 5
@@ -79,20 +88,23 @@ def rt_bytes(mm):
     return max(1, min(0xFFFF, round(mm * RT_UNITS_PER_MM))).to_bytes(2, "big")
 
 
-def find_hidraw():
-    """hidraw node of USB interface 3 (the control interface) of the 02D0."""
-    for node in glob.glob("/sys/class/hidraw/hidraw*"):
+def find_hidraw(interface=3):
+    """(hidraw node, pid) of the control interface of the first known model connected."""
+    for node in sorted(glob.glob("/sys/class/hidraw/hidraw*")):
         path = os.path.realpath(os.path.join(node, "device"))
-        if f":{VID:04X}:{PID:04X}." in path and ":1.3/" in path:
-            return "/dev/" + os.path.basename(node)
-    return None
+        for pid in MODELS:
+            if f":{VID:04X}:{pid:04X}." in path and f":1.{interface}/" in path:
+                return "/dev/" + os.path.basename(node), pid
+    return None, None
 
 
 class Keyboard:
-    def __init__(self):
-        dev = find_hidraw()
+    def __init__(self, interface=3):
+        dev, pid = find_hidraw(interface)
         if not dev:
-            raise DeviceError("Huntsman V3 Pro TKL 8KHz not found")
+            raise DeviceError("No supported Huntsman V3 Pro keyboard found")
+        self.pid = pid
+        self.name, self.tested = MODELS[pid]
         try:
             self.fd = os.open(dev, os.O_RDWR)
         except PermissionError:
@@ -116,6 +128,9 @@ class Keyboard:
 
     def cmd(self, cls, cid, args=(), size=None):
         if (cls, cid) in WRITE_CMDS:
+            if not self.tested:
+                raise DeviceError(f"refusing: the {self.name} is untested, so it is read-only "
+                                  "(see docs/ADDING_A_MODEL.md)")
             args = bytes(args)
             pidx = 1 if (cls, cid) == (0x02, 0x1A) else 0      # 02:1A = [0, profile, entries...]
             if len(args) <= pidx or args[pidx] != LIVE or (pidx == 1 and args[0] != 0):

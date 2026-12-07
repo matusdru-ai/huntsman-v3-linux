@@ -343,11 +343,22 @@ def run_gui():
             try:
                 kb = hk.Keyboard()
                 fw, prof = kb.firmware(), kb.active_profile()
-                live = {k: kb.read_points(k)[0] for k in self.buttons}
+                live = {}
+                for k in self.buttons:
+                    try:
+                        live[k] = kb.read_points(k)[0]
+                    except hk.DeviceError:
+                        pass
                 kb.close()
-                GLib.idle_add(self.status.set_title, f"Connected · firmware {fw} · onboard profile {prof}")
-                GLib.idle_add(self.status.set_subtitle, "Changes go to the keyboard's RAM only; the saved "
-                                                        "onboard profile is never written.")
+                GLib.idle_add(self.status.set_title, f"{kb.name} · firmware {fw} · onboard profile {prof}")
+                if kb.tested:
+                    GLib.idle_add(self.status.set_subtitle, "Changes go to the keyboard's RAM only; the saved "
+                                                            "onboard profile is never written.")
+                else:
+                    GLib.idle_add(self.status.set_subtitle, "This model is untested, so the app is read-only. "
+                                                            "Run probe.sh and open an issue to get it added.")
+                    GLib.idle_add(self.apply_btn.set_sensitive, False)
+                    self.busy = True            # keep Apply disabled
                 for k, mm in live.items():
                     GLib.idle_add(self.buttons[k].set_tooltip_text, f"Now on keyboard: {mm:.1f} mm")
             except Exception as e:

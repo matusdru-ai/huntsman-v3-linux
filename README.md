@@ -1,7 +1,7 @@
 # huntsman-v3-linux
 
-A small GNOME app for Linux to set the **actuation point**, **Rapid Trigger** and **Snap Tap** on the
-**Razer Huntsman V3 Pro TKL 8KHz**, the features that otherwise need Razer Synapse on Windows.
+A small GNOME app for Linux to set the **actuation point**, **Rapid Trigger** and **Snap Tap** on
+**Razer Huntsman V3 Pro** keyboards, the features that otherwise need Razer Synapse on Windows.
 
 > **Unofficial.** Not made, endorsed or supported by Razer. It uses community reverse-engineered commands.
 > Use at your own risk.
@@ -17,10 +17,17 @@ A small GNOME app for Linux to set the **actuation point**, **Rapid Trigger** an
 
 | Keyboard | USB ID | Status |
 |---|---|---|
-| Huntsman V3 Pro TKL 8KHz | `1532:02D0` | Tested (firmware 1.04) |
-| Other Huntsman V3 Pro models | — | Not enabled (untested) |
+| Huntsman V3 Pro TKL 8KHz | `1532:02D0` | ✅ Tested (firmware 1.04) |
+| Huntsman V3 Pro | `1532:02A6` | 🔍 Read-only, needs a tester |
+| Huntsman V3 Pro TKL | `1532:02A7` | 🔍 Read-only, needs a tester |
+| Huntsman V3 Pro Mini | `1532:02B0` | 🔍 Read-only, needs a tester |
+| Huntsman V3 Pro 8KHz | `1532:02CF` | 🔍 Read-only, needs a tester |
 
-Other models may use the same protocol but haven't been tested. Pull requests with test results are welcome.
+### Own one of the untested models?
+
+Help get it supported. Run the **read-only** `./probe.sh` (it never changes anything) and open an
+[Add support for my keyboard](https://github.com/matusdru-ai/huntsman-v3-linux/issues/new?template=new-model.yml)
+issue. The full steps are in **[docs/ADDING_A_MODEL.md](docs/ADDING_A_MODEL.md)**.
 
 ## Install
 
@@ -52,6 +59,10 @@ To remove it, run `./uninstall.sh`.
 This app talks to the keyboard's control interface directly through `hidraw` and works with or without
 [OpenRazer](https://github.com/openrazer/openrazer) installed. Lighting is not handled here; use OpenRazer
 for that.
+
+If your OpenRazer version doesn't know your keyboard yet, **[docs/OPENRAZER_CUSTOM_MODEL.md](docs/OPENRAZER_CUSTOM_MODEL.md)**
+explains how to add it locally for lighting and 8KHz polling rate, including how to recover if the
+keyboard stops working.
 
 ## Credits
 

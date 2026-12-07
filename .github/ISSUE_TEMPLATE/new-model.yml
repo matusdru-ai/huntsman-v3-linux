@@ -1,0 +1,42 @@
+name: Add support for my keyboard
+description: Report probe results so your Huntsman V3 model can be enabled
+title: "Support: <your keyboard model>"
+labels: ["new model"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping! Please follow [docs/ADDING_A_MODEL.md](https://github.com/matusdru-ai/huntsman-v3-linux/blob/main/docs/ADDING_A_MODEL.md).
+        `probe.sh` is **read-only**: it never changes anything on your keyboard.
+  - type: input
+    id: model
+    attributes:
+      label: Keyboard model
+      description: Exact name from the box or Razer's site
+      placeholder: Huntsman V3 Pro Mini
+    validations:
+      required: true
+  - type: textarea
+    id: probe
+    attributes:
+      label: Output of ./probe.sh
+      description: Paste the whole output. It is already formatted.
+    validations:
+      required: true
+  - type: textarea
+    id: hotkey
+    attributes:
+      label: Hotkey check
+      description: |
+        1. Use the keyboard's own hotkey to change the actuation (see the guide), e.g. to about 2.0 mm, and press Esc.
+        2. Run ./probe.sh again.
+        3. Did the numbers for the keys change to match? Paste the Summary part and a few rows.
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirm
+      options:
+        - label: The keycode check shows 0 mismatched (or I described the mismatches above)
+        - label: I'm willing to test a write (RAM only, undone by replugging) when asked
