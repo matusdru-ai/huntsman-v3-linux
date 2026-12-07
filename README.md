@@ -49,6 +49,24 @@ udev rule (needs `sudo` once) so your user can talk to the keyboard without root
 
 To remove it, run `./uninstall.sh`.
 
+## Terminal
+
+The installer also adds a `huntsman` command that uses the same settings as the app:
+
+```bash
+huntsman status                 # keyboard info and current settings
+huntsman act 0.5                # all keys to 0.5 mm
+huntsman act 0.3 wasd           # only W A S D
+huntsman act reset              # remove per-key values
+huntsman rt keys wasd           # Rapid Trigger on W A S D
+huntsman rt sens 0.2            # press/release sensitivity
+huntsman rt off
+huntsman snap a d               # Snap Tap on A + D
+huntsman snap off
+huntsman apply                  # re-send settings after replugging
+huntsman probe                  # read-only test report
+```
+
 ## How it stays safe
 
 - **Settings go to the keyboard's RAM only.** The app never writes the keyboard's saved onboard profiles,

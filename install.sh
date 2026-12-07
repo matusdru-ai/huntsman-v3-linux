@@ -13,7 +13,7 @@ python3 -c "import gi; gi.require_version('Gtk','4.0'); gi.require_version('Adw'
   exit 1; }
 
 mkdir -p "$DEST" "$APPS"
-cp "$SRC"/huntsman_v3/hkcore.py "$SRC"/huntsman_v3/hkapp.py "$SRC"/huntsman_v3/probe.py "$DEST"/
+cp "$SRC"/huntsman_v3/hkcore.py "$SRC"/huntsman_v3/hkapp.py "$SRC"/huntsman_v3/probe.py "$SRC"/huntsman_v3/hkcli.py "$DEST"/
 
 cat > "$APPS/huntsman-v3-linux.desktop" <<D
 [Desktop Entry]
@@ -26,9 +26,16 @@ Categories=Settings;HardwareSettings;
 D
 update-desktop-database "$APPS" 2>/dev/null || true
 
+mkdir -p "$HOME/.local/bin"
+ln -sf "$DEST/hkcli.py" "$HOME/.local/bin/huntsman"
+chmod +x "$DEST/hkcli.py"
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) echo "Note: add ~/.local/bin to your PATH to use the 'huntsman' command.";; esac
+
+if ! cmp -s "$SRC/data/70-huntsman-v3-linux.rules" /etc/udev/rules.d/70-huntsman-v3-linux.rules; then
 echo "Installing udev rule (needs sudo)..."
 sudo install -m 644 "$SRC/data/70-huntsman-v3-linux.rules" /etc/udev/rules.d/
 sudo udevadm control --reload
 sudo udevadm trigger --subsystem-match=hidraw --action=change
+fi
 
-echo "Done. Open 'Huntsman V3 Linux' from your app menu."
+echo "Done. Open 'Huntsman V3 Linux' from your app menu, or run 'huntsman help' in a terminal."
