@@ -1,0 +1,2 @@
+# Razer Huntsman V3 Pro TKL 8KHz: let the logged-in user access hidraw (huntsman-v3-linux)
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1532", ATTRS{idProduct}=="02d0", TAG+="uaccess"

@@ -1,0 +1,66 @@
+# huntsman-v3-linux
+
+A small GNOME app for Linux to set the **actuation point**, **Rapid Trigger** and **Snap Tap** on the
+**Razer Huntsman V3 Pro TKL 8KHz**, the features that otherwise need Razer Synapse on Windows.
+
+> **Unofficial.** Not made, endorsed or supported by Razer. It uses community reverse-engineered commands.
+> Use at your own risk.
+
+## Features
+
+- Actuation point 0.1–4.0 mm, for all keys or per key (pick keys on a keyboard map)
+- Rapid Trigger: on/off, press and release sensitivity (0.1–2.5 mm), per-key, continuous mode
+- Snap Tap: one key pair (for example A + D)
+- Re-applies your settings automatically at login
+
+## Supported keyboards
+
+| Keyboard | USB ID | Status |
+|---|---|---|
+| Huntsman V3 Pro TKL 8KHz | `1532:02D0` | Tested (firmware 1.04) |
+| Other Huntsman V3 Pro models | — | Not enabled (untested) |
+
+Other models may use the same protocol but haven't been tested. Pull requests with test results are welcome.
+
+## Install
+
+You need Python 3 with GTK 4 and libadwaita bindings (preinstalled on most GNOME desktops).
+
+```bash
+git clone https://github.com/matusdru-ai/huntsman-v3-linux.git
+cd huntsman-v3-linux
+./install.sh
+```
+
+The installer copies the app to `~/.local/share/huntsman-v3-linux`, adds it to your app menu, and installs a
+udev rule (needs `sudo` once) so your user can talk to the keyboard without root.
+
+To remove it, run `./uninstall.sh`.
+
+## How it stays safe
+
+- **Settings go to the keyboard's RAM only.** The app never writes the keyboard's saved onboard profiles,
+  because flash writes haven't been verified on this model. Unplug and replug the keyboard to return to its
+  saved settings.
+- Because RAM is cleared on unplug, the app re-sends your settings at login. **After replugging, open the
+  app and press "Apply to keyboard".**
+- Only an allowlist of read commands and RAM-only write commands can ever be sent.
+- Ins, Del, Home, End, PgUp and PgDn are fixed at 2.0 mm by the keyboard's firmware and can't be changed.
+
+## Works alongside OpenRazer
+
+This app talks to the keyboard's control interface directly through `hidraw` and works with or without
+[OpenRazer](https://github.com/openrazer/openrazer) installed. Lighting is not handled here; use OpenRazer
+for that.
+
+## Credits
+
+The protocol knowledge comes from these projects' reverse-engineering work:
+
+- [samir777-eng/huntsman-for-mac](https://github.com/samir777-eng/huntsman-for-mac): command layout, key IDs, mm scale
+- [janeblower/easyrazer](https://github.com/janeblower/easyrazer): command confirmation, RAM-only approach
+- [kouok415/razer_driver](https://github.com/kouok415/razer_driver): protocol reference
+
+## License
+
+GPL-3.0-or-later. See [LICENSE](LICENSE).
