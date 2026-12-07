@@ -3,6 +3,11 @@
 A small GNOME app for Linux to set the **actuation point**, **Rapid Trigger** and **Snap Tap** on
 **Razer Huntsman V3 Pro** keyboards, the features that otherwise need Razer Synapse on Windows.
 
+<p align="center">
+  <img src="docs/screenshots/app-keys-actuation.png" width="49%" alt="Key map and actuation settings">
+  <img src="docs/screenshots/app-rapid-trigger-snap-tap.png" width="49%" alt="Rapid Trigger and Snap Tap settings">
+</p>
+
 > **Unofficial.** Not made, endorsed or supported by Razer. It uses community reverse-engineered commands.
 > Use at your own risk.
 

@@ -126,6 +126,10 @@ def run_gui():
         .rt { box-shadow: inset 0 -3px 0 #e5a50a; }
         .custom { box-shadow: inset 0 3px 0 #33d17a; }
         .snap { box-shadow: inset 0 0 0 2px #c061cb; }
+        .custom.rt { box-shadow: inset 0 3px 0 #33d17a, inset 0 -3px 0 #e5a50a; }
+        .custom.snap { box-shadow: inset 0 3px 0 #33d17a, inset 0 0 0 2px #c061cb; }
+        .rt.snap { box-shadow: inset 0 -3px 0 #e5a50a, inset 0 0 0 2px #c061cb; }
+        .custom.rt.snap { box-shadow: inset 0 3px 0 #33d17a, inset 0 -3px 0 #e5a50a, inset 0 0 0 2px #c061cb; }
     """)
 
     class Win(Adw.ApplicationWindow):
